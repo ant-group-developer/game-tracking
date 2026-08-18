@@ -97,7 +97,7 @@
 
   <!-- Main content -->
   <main class="main-grid">
-    <!-- LEFT: Leaderboard -->
+    <!-- Leaderboard (full width) -->
     <section class="panel leaderboard-panel">
       <div class="panel__header">
         <h2 class="panel__title">
@@ -115,41 +115,6 @@
         <!-- Rendered by JS -->
       </div>
     </section>
-
-    <!-- RIGHT column -->
-    <div class="right-column">
-      <!-- Chart -->
-      <section class="panel chart-panel">
-        <div class="panel__header">
-          <h2 class="panel__title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel__title-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Biểu đồ Tăng trưởng
-          </h2>
-          <div class="panel__filter">
-            <button class="filter-btn filter-btn--active" data-range="1h">1H</button>
-            <button class="filter-btn" data-range="6h">6H</button>
-            <button class="filter-btn" data-range="24h">24H</button>
-          </div>
-        </div>
-        <div class="chart-container">
-          <canvas id="growth-chart"></canvas>
-        </div>
-      </section>
-
-      <!-- Activity Feed -->
-      <section class="panel feed-panel">
-        <div class="panel__header">
-          <h2 class="panel__title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel__title-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Hoạt động Mới nhất
-          </h2>
-          <span class="feed-counter" id="feed-counter">0 mới</span>
-        </div>
-        <div class="activity-feed" id="activity-feed">
-          <!-- Rendered by JS -->
-        </div>
-      </section>
-    </div>
   </main>
 
   <!-- Notification toast container -->

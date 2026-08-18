@@ -36,8 +36,6 @@ const NAMES = [
   'Trịnh Văn Đạt',
 ];
 
-const REACTION_TYPES = ['👍', '❤️', '😆', '😮', '😢', '😡'];
-
 function generatePlayers(count) {
   const players = [];
   for (let i = 0; i < count; i++) {
@@ -54,7 +52,6 @@ function generatePlayers(count) {
       total: reactions * 1 + comments * 3 + shares * 5,
       speed: Math.floor(Math.random() * 50) + 5,
       prevRank: i + 1,
-      history: generateHistory(12),
       reactionBreakdown: {
         '👍': Math.floor(reactions * 0.4),
         '❤️': Math.floor(reactions * 0.25),
@@ -65,25 +62,12 @@ function generatePlayers(count) {
       },
     });
   }
-  // Sort by total descending
   players.sort((a, b) => b.total - a.total);
   players.forEach((p, i) => { p.rank = i + 1; p.prevRank = i + 1; });
   return players;
 }
 
-function generateHistory(points) {
-  const history = [];
-  let value = Math.floor(Math.random() * 500) + 200;
-  for (let i = 0; i < points; i++) {
-    value += Math.floor(Math.random() * 200) + 10;
-    history.push(value);
-  }
-  return history;
-}
-
 let players = generatePlayers(12);
-let feedItems = [];
-let feedCounter = 0;
 
 // ──────────────────────────────────────────────────────────────────────
 // Particles Background
@@ -117,11 +101,6 @@ function updateCountdown() {
   document.getElementById('countdown-hours').textContent = String(h).padStart(2, '0');
   document.getElementById('countdown-minutes').textContent = String(m).padStart(2, '0');
   document.getElementById('countdown-seconds').textContent = String(s).padStart(2, '0');
-
-  // Change color when last hour
-  if (countdownSeconds < 3600) {
-    document.getElementById('countdown').classList.add('countdown--urgent');
-  }
 }
 
 // ──────────────────────────────────────────────────────────────────────
@@ -131,20 +110,20 @@ function updateOverviewStats() {
   const totalReactions = players.reduce((sum, p) => sum + p.reactions, 0);
   const totalComments = players.reduce((sum, p) => sum + p.comments, 0);
   const totalShares = players.reduce((sum, p) => sum + p.shares, 0);
-  animateNumber('stat-participants', players.length);
-  animateNumber('stat-reactions', totalReactions);
-  animateNumber('stat-comments', totalComments);
-  animateNumber('stat-shares', totalShares);
-}
-
-function animateNumber(elementId, target) {
-  const el = document.getElementById(elementId);
-  el.textContent = formatNumber(target);
+  document.getElementById('stat-participants').textContent = players.length;
+  document.getElementById('stat-reactions').textContent = formatNumber(totalReactions);
+  document.getElementById('stat-comments').textContent = formatNumber(totalComments);
+  document.getElementById('stat-shares').textContent = formatNumber(totalShares);
 }
 
 function formatNumber(num) {
   if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
   if (num >= 1000) return num.toLocaleString('vi-VN');
+  return num.toString();
+}
+
+function formatCompact(num) {
+  if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
   return num.toString();
 }
 
@@ -220,11 +199,6 @@ function renderLeaderboard() {
   }).join('');
 }
 
-function formatCompact(num) {
-  if (num >= 1000) return (num / 1000).toFixed(1) + 'k';
-  return num.toString();
-}
-
 // Filter buttons
 document.addEventListener('click', (e) => {
   if (e.target.matches('[data-filter]')) {
@@ -233,183 +207,7 @@ document.addEventListener('click', (e) => {
     currentFilter = e.target.dataset.filter;
     renderLeaderboard();
   }
-  if (e.target.matches('[data-range]')) {
-    document.querySelectorAll('[data-range]').forEach(btn => btn.classList.remove('filter-btn--active'));
-    e.target.classList.add('filter-btn--active');
-  }
 });
-
-// ──────────────────────────────────────────────────────────────────────
-// Chart (Simplified Canvas Chart - no external library)
-// ──────────────────────────────────────────────────────────────────────
-const chartColors = [
-  '#ff385c', '#222222', '#008a05', '#e07912', '#7c3aed',
-  '#428bff', '#c13515', '#0891b2', '#b45309', '#6a6a6a',
-  '#9333ea', '#2563eb',
-];
-
-function drawChart() {
-  const canvas = document.getElementById('growth-chart');
-  const ctx = canvas.getContext('2d');
-  const container = canvas.parentElement;
-
-  // Set canvas size
-  canvas.width = container.clientWidth;
-  canvas.height = container.clientHeight;
-
-  const w = canvas.width;
-  const h = canvas.height;
-  const padding = { top: 20, right: 20, bottom: 30, left: 50 };
-  const chartW = w - padding.left - padding.right;
-  const chartH = h - padding.top - padding.bottom;
-
-  ctx.clearRect(0, 0, w, h);
-
-  // Get top 5 players for chart
-  const top5 = [...players].sort((a, b) => b.total - a.total).slice(0, 5);
-
-  // Find min/max
-  let allValues = top5.flatMap(p => p.history);
-  const minVal = Math.min(...allValues) * 0.9;
-  const maxVal = Math.max(...allValues) * 1.05;
-  const valueRange = maxVal - minVal || 1;
-
-  // Draw grid lines
-  ctx.strokeStyle = '#ebebeb';
-  ctx.lineWidth = 1;
-  const gridLines = 5;
-  for (let i = 0; i <= gridLines; i++) {
-    const y = padding.top + (chartH / gridLines) * i;
-    ctx.beginPath();
-    ctx.moveTo(padding.left, y);
-    ctx.lineTo(w - padding.right, y);
-    ctx.stroke();
-
-    // Y-axis labels
-    const val = maxVal - (valueRange / gridLines) * i;
-    ctx.fillStyle = '#6a6a6a';
-    ctx.font = '11px Inter, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(formatCompact(Math.round(val)), padding.left - 8, y + 4);
-  }
-
-  // X-axis labels (time)
-  const numPoints = top5[0]?.history.length || 12;
-  ctx.fillStyle = '#6a6a6a';
-  ctx.font = '11px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  for (let i = 0; i < numPoints; i += 2) {
-    const x = padding.left + (chartW / (numPoints - 1)) * i;
-    const minutesAgo = (numPoints - 1 - i) * 5;
-    ctx.fillText(`-${minutesAgo}m`, x, h - 8);
-  }
-
-  // Draw lines for each player
-  top5.forEach((player, playerIdx) => {
-    const color = chartColors[playerIdx];
-    const points = player.history;
-
-    // Gradient fill
-    const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
-    gradient.addColorStop(0, color + '20');
-    gradient.addColorStop(1, color + '00');
-
-    // Fill area
-    ctx.beginPath();
-    points.forEach((val, i) => {
-      const x = padding.left + (chartW / (points.length - 1)) * i;
-      const y = padding.top + chartH - ((val - minVal) / valueRange) * chartH;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.lineTo(padding.left + chartW, h - padding.bottom);
-    ctx.lineTo(padding.left, h - padding.bottom);
-    ctx.closePath();
-    ctx.fillStyle = gradient;
-    ctx.fill();
-
-    // Draw line
-    ctx.beginPath();
-    points.forEach((val, i) => {
-      const x = padding.left + (chartW / (points.length - 1)) * i;
-      const y = padding.top + chartH - ((val - minVal) / valueRange) * chartH;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Draw last point with glow
-    const lastVal = points[points.length - 1];
-    const lastX = padding.left + chartW;
-    const lastY = padding.top + chartH - ((lastVal - minVal) / valueRange) * chartH;
-
-    ctx.beginPath();
-    ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(lastX, lastY, 8, 0, Math.PI * 2);
-    ctx.fillStyle = color + '30';
-    ctx.fill();
-
-    // Player name label at end
-    ctx.fillStyle = color;
-    ctx.font = 'bold 10px Inter, sans-serif';
-    ctx.textAlign = 'left';
-    const labelY = Math.max(padding.top + 12, Math.min(lastY + 4, h - padding.bottom - 4));
-    // Avoid overlap - offset based on index
-    ctx.fillText(player.name.split(' ').pop(), lastX + 12, labelY);
-  });
-}
-
-// ──────────────────────────────────────────────────────────────────────
-// Activity Feed
-// ──────────────────────────────────────────────────────────────────────
-const FEED_TEMPLATES = [
-  { type: 'reaction', icon: '❤️', iconClass: 'reaction', text: (name) => `<strong>${name}</strong> nhận được <strong>${Math.floor(Math.random() * 20 + 5)}</strong> reactions mới` },
-  { type: 'comment', icon: '💬', iconClass: 'comment', text: (name) => `<strong>${name}</strong> có <strong>${Math.floor(Math.random() * 10 + 3)}</strong> comments mới` },
-  { type: 'share', icon: '🔄', iconClass: 'share', text: (name) => `Bài viết của <strong>${name}</strong> được share <strong>${Math.floor(Math.random() * 5 + 1)}</strong> lần` },
-  { type: 'milestone', icon: '🏆', iconClass: 'milestone', text: (name) => `<strong>${name}</strong> đạt mốc <strong>${[500, 1000, 2000, 5000][Math.floor(Math.random() * 4)]}</strong> tương tác!` },
-  { type: 'overtake', icon: '🔥', iconClass: 'overtake', text: (name1, name2) => `<strong>${name1}</strong> vừa vượt qua <strong>${name2}</strong>!` },
-];
-
-function addFeedItem() {
-  const template = FEED_TEMPLATES[Math.floor(Math.random() * FEED_TEMPLATES.length)];
-  const player1 = players[Math.floor(Math.random() * players.length)];
-  const player2 = players[Math.floor(Math.random() * players.length)];
-  const text = template.type === 'overtake'
-    ? template.text(player1.name, player2.name)
-    : template.text(player1.name);
-
-  const item = {
-    icon: template.icon,
-    iconClass: template.iconClass,
-    text,
-    time: 'vừa xong',
-  };
-
-  feedItems.unshift(item);
-  if (feedItems.length > 50) feedItems.pop();
-  feedCounter++;
-
-  renderFeed();
-  document.getElementById('feed-counter').textContent = `${feedCounter} mới`;
-}
-
-function renderFeed() {
-  const container = document.getElementById('activity-feed');
-  container.innerHTML = feedItems.slice(0, 20).map(item => `
-    <div class="feed-item">
-      <div class="feed-item__icon feed-item__icon--${item.iconClass}">${item.icon}</div>
-      <div class="feed-item__content">
-        <div class="feed-item__text">${item.text}</div>
-        <div class="feed-item__time">${item.time}</div>
-      </div>
-    </div>
-  `).join('');
-}
 
 // ──────────────────────────────────────────────────────────────────────
 // Toast Notifications
@@ -457,17 +255,14 @@ function fireConfetti() {
   function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     let alive = false;
-
     pieces.forEach(p => {
       if (p.opacity <= 0) return;
       alive = true;
-
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.05;
       p.rotation += p.rotSpeed;
       p.opacity -= 0.005;
-
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate((p.rotation * Math.PI) / 180);
@@ -476,7 +271,6 @@ function fireConfetti() {
       ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       ctx.restore();
     });
-
     frame++;
     if (alive && frame < 300) {
       requestAnimationFrame(animate);
@@ -484,7 +278,6 @@ function fireConfetti() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
   }
-
   animate();
 }
 
@@ -492,11 +285,9 @@ function fireConfetti() {
 // Realtime Simulation
 // ──────────────────────────────────────────────────────────────────────
 function simulateRealtimeUpdate() {
-  // Save old ranks
   const oldRanks = {};
   players.forEach(p => { oldRanks[p.id] = p.rank; });
 
-  // Random updates
   players.forEach(player => {
     const reactionDelta = Math.floor(Math.random() * 30);
     const commentDelta = Math.floor(Math.random() * 10);
@@ -508,40 +299,30 @@ function simulateRealtimeUpdate() {
     player.total = player.reactions * 1 + player.comments * 3 + player.shares * 5;
     player.speed = Math.floor(Math.random() * 50) + 5;
 
-    // Update reaction breakdown proportionally
     player.reactionBreakdown['👍'] += Math.floor(reactionDelta * 0.4);
     player.reactionBreakdown['❤️'] += Math.floor(reactionDelta * 0.25);
     player.reactionBreakdown['😆'] += Math.floor(reactionDelta * 0.15);
     player.reactionBreakdown['😮'] += Math.floor(reactionDelta * 0.1);
     player.reactionBreakdown['😢'] += Math.floor(reactionDelta * 0.03);
     player.reactionBreakdown['😡'] += Math.floor(reactionDelta * 0.02);
-
-    // Update history
-    player.history.push(player.total);
-    if (player.history.length > 20) player.history.shift();
   });
 
-  // Re-sort and assign ranks
   players.sort((a, b) => b.total - a.total);
   players.forEach((p, i) => {
     p.prevRank = oldRanks[p.id];
     p.rank = i + 1;
   });
 
-  // Check for overtakes
   players.forEach(p => {
     if (p.prevRank > p.rank && p.rank <= 3) {
       const overtaken = players.find(other => other.prevRank === p.rank && other.rank > p.rank);
       if (overtaken) {
         showToast('🔥', `${p.name} vượt lên hạng ${p.rank}!`, 'overtake');
-        if (p.rank === 1) {
-          fireConfetti();
-        }
+        if (p.rank === 1) fireConfetti();
       }
     }
   });
 
-  // Random milestone toast
   if (Math.random() < 0.15) {
     const luckyPlayer = players[Math.floor(Math.random() * 3)];
     const milestone = [1000, 2000, 5000, 10000][Math.floor(Math.random() * 4)];
@@ -550,7 +331,6 @@ function simulateRealtimeUpdate() {
 
   renderLeaderboard();
   updateOverviewStats();
-  drawChart();
 }
 
 // ──────────────────────────────────────────────────────────────────────
@@ -560,26 +340,9 @@ function init() {
   createParticles();
   renderLeaderboard();
   updateOverviewStats();
-  drawChart();
 
-  // Seed some feed items
-  for (let i = 0; i < 8; i++) {
-    addFeedItem();
-  }
-
-  // Countdown every second
   setInterval(updateCountdown, 1000);
-
-  // Update leaderboard every 3 seconds
   setInterval(simulateRealtimeUpdate, 3000);
-
-  // Add feed item every 2-5 seconds
-  setInterval(() => addFeedItem(), 2000 + Math.random() * 3000);
-
-  // Redraw chart on resize
-  window.addEventListener('resize', () => {
-    drawChart();
-  });
 }
 
 document.addEventListener('DOMContentLoaded', init);

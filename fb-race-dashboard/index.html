@@ -97,7 +97,7 @@
   <!-- Podium Top 3 — guest-favorite + rating-display vibe -->
   <section class="podium" id="podium"></section>
 
-  <!-- Main 2-col: leaderboard + right rail -->
+  <!-- Main: leaderboard (full width) -->
   <main class="page-grid">
     <section class="card">
       <div class="card__header">
@@ -111,38 +111,6 @@
       </div>
       <div class="leaderboard" id="leaderboard"></div>
     </section>
-
-    <div class="rail">
-      <section class="card">
-        <div class="card__header">
-          <h2 class="card__title"><span class="card__icon">〰</span> Biểu đồ tăng trưởng</h2>
-          <div class="pill-filters">
-            <button class="pill-btn pill-btn--active" data-range="1h">1H</button>
-            <button class="pill-btn" data-range="6h">6H</button>
-            <button class="pill-btn" data-range="24h">24H</button>
-          </div>
-        </div>
-        <div class="chart-wrap"><canvas id="growth-chart"></canvas></div>
-        <div class="chart-legend" id="chart-legend"></div>
-      </section>
-
-      <section class="card">
-        <div class="card__header">
-          <h2 class="card__title"><span class="card__icon">◷</span> Hoạt động mới nhất</h2>
-          <span class="badge-soft" id="feed-count">0 mới</span>
-        </div>
-        <div class="feed" id="feed"></div>
-      </section>
-
-      <section class="card card--soft">
-        <h3 class="card__mini-title">Chi tiết bài viết (demo)</h3>
-        <p class="muted">Bấm vào một hàng trong bảng xếp hạng để xem các link Facebook của người đó (mở modal).</p>
-        <div class="post-preview" id="post-preview">
-          <div class="post-preview__thumb"></div>
-          <div><strong>facebook.com/share/…</strong><br/><span class="muted">Chọn một người ở bảng bên trái</span></div>
-        </div>
-      </section>
-    </div>
   </main>
 
   <!-- Detail modal -->

@@ -131,83 +131,7 @@ function renderLeaderboard(){
   });
 }
 
-// Chart — canvas no lib, Rausch palette
-const CHART_COLORS=["#ff385c","#222222","#460479","#6a6a6a","#e00b41"];
-function drawChart(){
-  const canvas=document.getElementById("growth-chart");
-  if(!canvas) return;
-  const ctx=canvas.getContext("2d");
-  const wrap=canvas.parentElement;
-  const dpr=window.devicePixelRatio||1;
-  const w=wrap.clientWidth, h=260;
-  canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+"px"; canvas.style.height=h+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,w,h);
-  const pad={t:16,r:16,b:28,l:44};
-  const cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
-  const top5=[...players].sort((a,b)=>b.total-a.total).slice(0,5);
-  const all=top5.flatMap(p=>p.history);
-  const min=Math.min(...all)*0.92, max=Math.max(...all)*1.04, range=(max-min)||1;
 
-  // grid
-  ctx.strokeStyle="#ebebeb"; ctx.lineWidth=1;
-  for(let i=0;i<=4;i++){
-    const y=pad.t + ch/4*i;
-    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
-    ctx.fillStyle="#6a6a6a"; ctx.font="11px Inter, sans-serif"; ctx.textAlign="right";
-    const v=Math.round(max - range/4*i);
-    ctx.fillText(fmtCompact(v), pad.l-8, y+4);
-  }
-  const n=top5[0]?.history.length||14;
-  ctx.fillStyle="#929292"; ctx.font="11px Inter, sans-serif"; ctx.textAlign="center";
-  for(let i=0;i<n;i+=3){
-    const x=pad.l + cw/(n-1)*i;
-    ctx.fillText(`-${(n-1-i)*2}m`, x, h-8);
-  }
-  top5.forEach((p,pi)=>{
-    const col=CHART_COLORS[pi%CHART_COLORS.length];
-    ctx.beginPath();
-    p.history.forEach((v,i)=>{
-      const x=pad.l + cw/(p.history.length-1)*i;
-      const y=pad.t + ch - (v-min)/range*ch;
-      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    });
-    ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
-    const last=p.history[p.history.length-1];
-    const lx=pad.l+cw, ly=pad.t+ch - (last-min)/range*ch;
-    ctx.beginPath(); ctx.arc(lx,ly,4,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
-    ctx.beginPath(); ctx.arc(lx,ly,9,0,Math.PI*2); ctx.fillStyle=col+"26"; ctx.fill();
-  });
-
-  // legend
-  const legend=document.getElementById("chart-legend");
-  legend.innerHTML=top5.map((p,i)=>`<span class="legend-item"><span class="legend-dot" style="background:${CHART_COLORS[i%CHART_COLORS.length]}"></span>${p.name.split(" ").pop()}</span>`).join("");
-}
-
-// Feed
-const TEMPLATES=[
-  {icon:"❤", text:(a)=>`<strong>${a}</strong> nhận thêm <strong>${Math.floor(Math.random()*18+4)}</strong> reactions`},
-  {icon:"💬", text:(a)=>`<strong>${a}</strong> có <strong>${Math.floor(Math.random()*9+2)}</strong> comments mới`},
-  {icon:"↗", text:(a)=>`Bài của <strong>${a}</strong> được share <strong>${Math.floor(Math.random()*4+1)}</strong> lần`},
-  {icon:"🏆", text:(a)=>`<strong>${a}</strong> chạm mốc <strong>${[500,1000,2000,5000][Math.floor(Math.random()*4)]}</strong> điểm`},
-];
-function pushFeed(){
-  const p=players[Math.floor(Math.random()*players.length)];
-  const t=TEMPLATES[Math.floor(Math.random()*TEMPLATES.length)];
-  feedItems.unshift({icon:t.icon, html:t.text(p.name), time:"vừa xong"});
-  if(feedItems.length>40) feedItems.pop();
-  renderFeed();
-}
-function renderFeed(){
-  const el=document.getElementById("feed");
-  el.innerHTML=feedItems.slice(0,18).map(f=>`
-    <div class="feed-item">
-      <div class="feed-icon">${f.icon}</div>
-      <div><div class="feed-text">${f.html}</div><div class="feed-time">${f.time}</div></div>
-    </div>
-  `).join("");
-  document.getElementById("feed-count").textContent=feedItems.length+" mới";
-}
 
 function toast(icon,text){
   const stack=document.getElementById("toast-stack");
@@ -258,7 +182,7 @@ function simulate(){
     const lucky=players[Math.floor(Math.random()*3)];
     toast("🏆", `${lucky.name} đạt ${fmt(lucky.total)} điểm!`);
   }
-  renderKPIs(); renderPodium(); renderLeaderboard(); drawChart();
+  renderKPIs(); renderPodium(); renderLeaderboard();
 }
 
 function openDialog(p){
@@ -283,12 +207,9 @@ function openDialog(p){
 }
 
 function init(){
-  renderKPIs(); renderPodium(); renderLeaderboard(); drawChart();
-  for(let i=0;i<6;i++) pushFeed();
+  renderKPIs(); renderPodium(); renderLeaderboard();
   setInterval(tickCountdown,1000);
   setInterval(simulate,2500);
-  setInterval(pushFeed, 2200+Math.random()*1800);
-  addEventListener("resize", drawChart);
   document.querySelectorAll("[data-filter]").forEach(btn=>{
     btn.addEventListener("click",()=>{
       document.querySelectorAll("[data-filter]").forEach(b=>b.classList.remove("pill-btn--active"));
