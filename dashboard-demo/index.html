@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facebook Đua Top - Dashboard Realtime</title>
+  <meta name="description" content="Dashboard thống kê lượt tương tác bài viết Facebook đua top realtime" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background particles -->
+  <div id="particles" class="particles"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header__left">
+      <div class="header__logo">
+        <svg class="header__logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <h1 class="header__title">ĐUA TOP</h1>
+      </div>
+      <span class="header__badge">REALTIME</span>
+    </div>
+    <div class="header__center">
+      <div class="countdown" id="countdown">
+        <div class="countdown__label">Kết thúc sau</div>
+        <div class="countdown__timer">
+          <div class="countdown__block">
+            <span class="countdown__value" id="countdown-hours">02</span>
+            <span class="countdown__unit">giờ</span>
+          </div>
+          <span class="countdown__sep">:</span>
+          <div class="countdown__block">
+            <span class="countdown__value" id="countdown-minutes">45</span>
+            <span class="countdown__unit">phút</span>
+          </div>
+          <span class="countdown__sep">:</span>
+          <div class="countdown__block">
+            <span class="countdown__value" id="countdown-seconds">30</span>
+            <span class="countdown__unit">giây</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="header__right">
+      <div class="header__status">
+        <span class="header__dot"></span>
+        <span class="header__status-text">LIVE</span>
+      </div>
+      <div class="header__campaign">Chiến dịch: <strong>Mùa Hè 2026</strong></div>
+    </div>
+  </header>
+
+  <!-- Stats overview -->
+  <section class="stats-row">
+    <div class="stat-card stat-card--total">
+      <div class="stat-card__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="stat-card__info">
+        <div class="stat-card__value" id="stat-participants">12</div>
+        <div class="stat-card__label">Người tham gia</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card--reactions">
+      <div class="stat-card__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <div class="stat-card__info">
+        <div class="stat-card__value" id="stat-reactions">24,856</div>
+        <div class="stat-card__label">Tổng Reactions</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card--comments">
+      <div class="stat-card__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div class="stat-card__info">
+        <div class="stat-card__value" id="stat-comments">8,432</div>
+        <div class="stat-card__label">Tổng Comments</div>
+      </div>
+    </div>
+    <div class="stat-card stat-card--shares">
+      <div class="stat-card__icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </div>
+      <div class="stat-card__info">
+        <div class="stat-card__value" id="stat-shares">3,217</div>
+        <div class="stat-card__label">Tổng Shares</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <main class="main-grid">
+    <!-- LEFT: Leaderboard -->
+    <section class="panel leaderboard-panel">
+      <div class="panel__header">
+        <h2 class="panel__title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel__title-icon"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 7 7 7 7s3-3 5-3 5 3 5 3 0-3 2.5-3a2.5 2.5 0 0 1 0 5H18"/><path d="M18 9v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"/><path d="M12 9v12"/></svg>
+          Bảng Xếp Hạng
+        </h2>
+        <div class="panel__filter">
+          <button class="filter-btn filter-btn--active" data-filter="total">Tổng</button>
+          <button class="filter-btn" data-filter="reactions">Reactions</button>
+          <button class="filter-btn" data-filter="comments">Comments</button>
+          <button class="filter-btn" data-filter="shares">Shares</button>
+        </div>
+      </div>
+      <div class="leaderboard" id="leaderboard">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT column -->
+    <div class="right-column">
+      <!-- Chart -->
+      <section class="panel chart-panel">
+        <div class="panel__header">
+          <h2 class="panel__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel__title-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Biểu đồ Tăng trưởng
+          </h2>
+          <div class="panel__filter">
+            <button class="filter-btn filter-btn--active" data-range="1h">1H</button>
+            <button class="filter-btn" data-range="6h">6H</button>
+            <button class="filter-btn" data-range="24h">24H</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="growth-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Activity Feed -->
+      <section class="panel feed-panel">
+        <div class="panel__header">
+          <h2 class="panel__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel__title-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Hoạt động Mới nhất
+          </h2>
+          <span class="feed-counter" id="feed-counter">0 mới</span>
+        </div>
+        <div class="activity-feed" id="activity-feed">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Notification toast container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
